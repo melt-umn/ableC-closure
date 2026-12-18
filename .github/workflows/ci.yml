@@ -1,6 +1,7 @@
 # This extension's CI, in place of the Jenkinsfile. ableC's extensions.yml
 # does the work: it builds and tests this extension with Silver, ableC and its
-# EXT_DEPS from the branch with the same name as this one, else develop.
+# EXT_DEPS from the branch with the same name as this one, else develop,
+# reusing whatever was already built or passed with the same inputs.
 
 name: CI
 
@@ -8,6 +9,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Ignore the cache, and rebuild and rerun everything.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,3 +27,5 @@ jobs:
       github.event.pull_request.head.repo.full_name != github.repository
     # TODO: @develop, once ableC's CI is merged.
     uses: melt-umn/ableC/.github/workflows/extensions.yml@remexre/github-actions
+    with:
+      rebuild: ${{ inputs.rebuild == true }}
