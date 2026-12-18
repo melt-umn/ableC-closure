@@ -1,0 +1,23 @@
+# This extension's CI, in place of the Jenkinsfile. ableC's extensions.yml
+# does the work: it builds and tests this extension with Silver, ableC and its
+# EXT_DEPS from the branch with the same name as this one, else develop.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    # Pull requests from branches in this repo already build on push, so only
+    # forks' pull requests build here.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    # TODO: @develop, once ableC's CI is merged.
+    uses: melt-umn/ableC/.github/workflows/extensions.yml@remexre/github-actions
